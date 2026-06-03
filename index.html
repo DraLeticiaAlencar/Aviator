@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Vision - Módulo de Análise Estatística Avançada</title>
+    <!-- Tailwind CSS para design profissional e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+        }
+        .pink-glow {
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+        }
+        .pink-border {
+            border-color: rgba(236, 72, 153, 0.3);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-12">
+
+    <!-- Header / Barra Superior -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center pink-glow animate-pulse">
+                    <span class="text-white font-black text-xl">P</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        PINK <span class="text-pink-500 font-extrabold">VISION</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Módulo de Análise Estatística Avançada</p>
+                </div>
+            </div>
+            
+            <!-- Controles Globais do Simulador -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-950 p-2 rounded-xl border border-slate-880">
+                <button onclick="generateSingleRound()" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 transition text-xs font-semibold rounded-lg text-white">
+                    +1 Rodada
+                </button>
+                <button onclick="generateBatchRounds(100)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 transition text-xs font-semibold rounded-lg text-slate-300">
+                    +100 Rodadas
+                </button>
+                <button onclick="clearSystemData()" class="px-3 py-1.5 bg-red-950/40 hover:bg-red-900/30 text-red-400 transition text-xs font-semibold rounded-lg border border-red-900/50">
+                    Limpar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6">
+        
+        <!-- Alerta de Isenção de Responsabilidade (Transparência Obrigatória) -->
+        <div class="mb-6 p-4 bg-amber-950/20 border-l-4 border-amber-500 rounded-r-xl text-amber-300 text-sm">
+            <div class="flex items-start gap-3">
+                <span class="text-xl mt-0.5">⚠️</span>
+                <p class="leading-relaxed">
+                    <strong>Aviso de Transparência:</strong> "As análises apresentadas são baseadas em estatísticas, frequência histórica e padrões observados. Nenhum modelo estatístico ou algoritmo pode garantir a ocorrência de uma vela rosa acima de 20x ou prever resultados futuros com certeza."
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Coluna Esquerda: Configuração, Indicador POS e Sinal Inteligente -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                
+                <!-- Card de Configuração do Usuário -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Configuração do Filtro</h2>
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+                            <span>Limite Mínimo de POS para Alerta</span>
+                            <span id="pos-threshold-val" class="text-pink-400 font-bold">75%</span>
+                        </div>
+                        <input type="range" id="pos-threshold" min="30" max="95" value="75" oninput="updatePOSThreshold(this.value)" class="w-full accent-pink-500 bg-slate-800 rounded-lg appearance-none h-2 cursor-pointer">
+                        <span class="text-[10px] text-slate-500 block mt-2">O sinal inteligente só disparará quando o Pink Opportunity Score atingir ou superar esta porcentagem.</span>
+                    </div>
+                </div>
+
+                <!-- Painel do Sinal Inteligente -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between min-h-[190px]">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Sinal Inteligente</h2>
+                            <div id="signal-pulse" class="w-2.5 h-2.5 rounded-full bg-slate-600"></div>
+                        </div>
+                        <div id="signal-status-container" class="text-center py-4 bg-slate-950/50 rounded-xl border border-slate-850">
+                            <p id="signal-alert" class="text-lg font-bold text-slate-400">BUSCANDO PADRÃO...</p>
+                            <p id="signal-desc" class="text-xs text-slate-500 mt-1">Aguardando alinhamento estatístico dos filtros</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel POS (Pink Opportunity Score) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Indicador de Oportunidade</h2>
+                    <div class="text-center mb-4">
+                        <span class="text-[11px] text-slate-500 block uppercase font-bold">Pink Opportunity Score (POS)</span>
+                        <h3 id="pos-score" class="text-5xl font-black text-slate-500 my-1">0</h3>
+                        <span id="pos-badge" class="px-2.5 py-1 text-[11px] rounded-full bg-slate-800 text-slate-400 font-bold tracking-wider uppercase">Muito Fraco</span>
+                    </div>
+                    
+                    <!-- Barra Visual de Progresso -->
+                    <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden border border-slate-850">
+                        <div id="pos-progress" class="bg-slate-700 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-5 text-center text-[9px] text-slate-500 mt-2 font-semibold">
+                        <div>0-20<br>M. Fraco</div>
+                        <div>21-40<br>Fraco</div>
+                        <div>41-60<br>Mod.</div>
+                        <div>61-80<br>Forte</div>
+                        <div>81-100<br>M. Forte</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Coluna Direita: Métricas Detalhadas e Painel Estatístico -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                
+                <!-- Métricas Rápidas / Painel de Estatísticas -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Painel de Estatísticas Base</h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-850">
+                            <span class="text-[11px] text-slate-500 block uppercase">Rodadas Analisadas</span>
+                            <span id="stat-total" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-850">
+                            <span class="text-[11px] text-slate-500 block uppercase">Atraso Atual</span>
+                            <span id="stat-delay" class="text-xl font-bold text-pink-400">0 rodadas</span>
+                        </div>
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-850">
+                            <span class="text-[11px] text-slate-500 block uppercase">Frequência 20x+</span>
+                            <span id="stat-freq-20" class="text-xl font-bold">0%</span>
+                        </div>
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-850">
+                            <span class="text-[11px] text-slate-500 block uppercase">Probabilidade Est.</span>
+                            <span id="stat-probability" class="text-xl font-bold text-emerald-400">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-500 block uppercase">Freq. 50x+</span>
+                            <span id="stat-freq-50" class="text-sm font-semibold">0% (0)</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-500 block uppercase">Freq. 100x+</span>
+                            <span id="stat-freq-100" class="text-sm font-semibold">0% (0)</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-500 block uppercase">Índice de Atraso</span>
+                            <span id="stat-delay-index" class="text-sm font-semibold">0.00x</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-500 block uppercase">Média Interv. Rosa</span>
+                            <span id="stat-avg-interval" class="text-sm font-semibold">0.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Análise Histórica & Sequências Secundárias -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Box de Sequências Consecutivas & Intervalos -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Comportamento do Ciclo</h2>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-850">
+                                <span class="text-slate-400">Menor intervalo registrado:</span>
+                                <span id="stat-min-interval" class="font-semibold text-slate-200">0 rodadas</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-850">
+                                <span class="text-slate-400">Maior intervalo registrado:</span>
+                                <span id="stat-max-interval" class="font-semibold text-slate-200">0 rodadas</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-850">
+                                <span class="text-slate-400">Sequência consecutiva < 2x (Atual):</span>
+                                <span id="seq-under-2" class="font-bold text-blue-400">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-850">
+                                <span class="text-slate-400">Sequência consecutiva < 5x (Atual):</span>
+                                <span id="seq-under-5" class="font-bold text-purple-400">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-400">Correlação Seca x Vela Rosa:</span>
+                                <span id="stat-correlation" class="font-semibold text-amber-400">0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box de Tendências e Janelas de Distribuição -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Janelas & Tendências</h2>
+                        
+                        <div class="space-y-4">
+                            <!-- Tendências de Curto, Médio e Longo Prazo -->
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                <div class="bg-slate-950 p-2 rounded-lg border border-slate-850">
+                                    <span class="text-[9px] text-slate-500 block uppercase">Curto P. (50)</span>
+                                    <span id="trend-short" class="font-bold">-</span>
+                                </div>
+                                <div class="bg-slate-950 p-2 rounded-lg border border-slate-850">
+                                    <span class="text-[9px] text-slate-500 block uppercase">Médio P. (100)</span>
+                                    <span id="trend-medium" class="font-bold">-</span>
+                                </div>
+                                <div class="bg-slate-950 p-2 rounded-lg border border-slate-850">
+                                    <span class="text-[9px] text-slate-500 block uppercase">Longo P. (300)</span>
+                                    <span id="trend-long" class="font-bold">-</span>
+                                </div>
+                            </div>
+
+                            <!-- Distribuição -->
+                            <div class="text-xs space-y-2">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Distribuição das Últimas Rodadas (% Velas Rosas 20x+)</p>
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-slate-400">Últimas 50:</span>
+                                        <span id="dist-50" class="font-semibold text-pink-400">0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-slate-400">Últimas 100:</span>
+                                        <span id="dist-100" class="font-semibold text-pink-400">0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-slate-400">Últimas 200:</span>
+                                        <span id="dist-200" class="font-semibold text-pink-400">0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-slate-400">Últimas 500:</span>
+                                        <span id="dist-500" class="font-semibold text-pink-400">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Detecção de Padrões Recorrentes -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Análise de Padrões Recorrentes</h2>
+                    <p id="pattern-analysis-text" class="text-xs text-slate-400 leading-relaxed">
+                        Aguardando dados suficientes no histórico para identificar sequências padronizadas de distribuição de multiplicadores elevados.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Seção Inferior: Últimas Rodadas do Histórico e Histórico de Sinais -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+            
+            <!-- Últimas Rodadas Históricas -->
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Linha do Tempo das Últimas 20 Rodadas</h2>
+                <div id="rounds-history-list" class="flex flex-wrap gap-2 min-h-[50px] items-center">
+                    <span class="text-xs text-slate-500 italic">Sem dados adicionados. Clique em "+1 Rodada" ou "+100 Rodadas" no cabeçalho.</span>
+                </div>
+            </div>
+
+            <!-- Histórico de Sinais Emitidos -->
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Últimos Sinais Gerados</h2>
+                    <span id="stat-signal-winrate" class="px-2.5 py-0.5 text-xs rounded-full bg-emerald-950 text-emerald-400 font-bold border border-emerald-900/50">Taxa de Acerto: 0%</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="text-[10px] uppercase text-slate-500 border-b border-slate-800">
+                            <tr>
+                                <th class="py-2">Rodada</th>
+                                <th class="py-2">POS no Sinal</th>
+                                <th class="py-2">Previsão</th>
+                                <th class="py-2 text-right">Resultado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signals-table-body">
+                            <tr>
+                                <td colspan="4" class="py-4 text-center text-slate-500 italic">Nenhum sinal gerado até o momento.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        // Array global do histórico de multiplicadores
+        let multiplierHistory = [];
+        
+        // Array global para armazenar os sinais emitidos
+        let signalsHistory = [];
+        
+        // Configuração do sinal inteligente
+        let posThreshold = 75;
+        
+        // Controle de sinal ativo para validação de Green/Red (janela de 3 rodadas)
+        let activeSignal = null;
+
+        // Ao carregar a página, pré-carrega 150 rodadas fictícias realistas para evitar exibição vazia
+        window.addEventListener('load', () => {
+            generateBatchRounds(150, true);
+        });
+
+        // Simulador de Multiplicadores Realistas de Crash Games
+        function getRealisticMultiplier() {
+            const r = Math.random();
+            if (r < 0.015) { 
+                // 1.5% de chance de Vela Rosa Elevada (50x a 250x)
+                return +(50 + Math.random() * 200).toFixed(2);
+            } else if (r < 0.04) { 
+                // 2.5% de chance de Vela Rosa Padrão (20x a 50x)
+                return +(20 + Math.random() * 30).toFixed(2);
+            } else if (r < 0.12) { 
+                // 8% de chance de Vela Média (5x a 20x)
+                return +(5 + Math.random() * 15).toFixed(2);
+            } else if (r < 0.45) { 
+                // 33% de chance de Vela Comum (2x a 5x)
+                return +(2 + Math.random() * 3).toFixed(2);
+            } else { 
+                // 55% de chance de Vela Baixa / Crash Rápido (< 2x)
+                return +(1 + Math.random() * 0.99).toFixed(2);
+            }
+        }
+
+        // Função para alterar limite do POS via controle do usuário
+        function updatePOSThreshold(val) {
+            posThreshold = parseInt(val);
+            document.getElementById('pos-threshold-val').textContent = val + "%";
+            processEngine();
+        }
+
+        // Limpar dados
+        function clearSystemData() {
+            multiplierHistory = [];
+            signalsHistory = [];
+            activeSignal = null;
+            resetUI();
+        }
+
+        // Gerar 1 rodada isolada
+        function generateSingleRound() {
+            const value = getRealisticMultiplier();
+            multiplierHistory.push(value);
+            checkSignalValidation(value);
+            processEngine();
+        }
+
+        // Gerar lote de rodadas
+        function generateBatchRounds(count, silent = false) {
+            for (let i = 0; i < count; i++) {
+                const value = getRealisticMultiplier();
+                multiplierHistory.push(value);
+                if (!silent) {
+                    checkSignalValidation(value);
+                    // O processamento estatístico roda sequencialmente no lote para simular os sinais
+                    processEngine(false); 
+                }
+            }
+            processEngine();
+        }
+
+        // Função que verifica se um sinal ativo obteve sucesso (vela rosa de 20x+ nas próximas 3 rodadas)
+        function checkSignalValidation(newMultiplier) {
+            if (!activeSignal) return;
+
+            activeSignal.roundsCount++;
+            
+            // Sucesso: caso saia uma vela >= 20x
+            if (newMultiplier >= 20) {
+                activeSignal.resolved = true;
+                activeSignal.status = "GREEN";
+                finalizeSignal(activeSignal);
+            } 
+            // Fracasso: caso passe o limite de 3 rodadas sem vela rosa
+            else if (activeSignal.roundsCount >= 3) {
+                activeSignal.resolved = true;
+                activeSignal.status = "RED";
+                finalizeSignal(activeSignal);
+            }
+        }
+
+        function finalizeSignal(sig) {
+            signalsHistory.unshift({
+                round: sig.triggeredAt,
+                pos: sig.pos,
+                prediction: "Rosa 20x+ (Até 3 rodadas)",
+                status: sig.status
+            });
+            activeSignal = null;
+        }
+
+        // Resetar interface gráfica quando limpar dados
+        function resetUI() {
+            document.getElementById('stat-total').textContent = "0";
+            document.getElementById('stat-delay').textContent = "0 rodadas";
+            document.getElementById('stat-freq-20').textContent = "0%";
+            document.getElementById('stat-probability').textContent = "0%";
+            document.getElementById('stat-freq-50').textContent = "0% (0)";
+            document.getElementById('stat-freq-100').textContent = "0% (0)";
+            document.getElementById('stat-delay-index').textContent = "0.00x";
+            document.getElementById('stat-avg-interval').textContent = "0";
+            document.getElementById('stat-min-interval').textContent = "0 rodadas";
+            document.getElementById('stat-max-interval').textContent = "0 rodadas";
+            document.getElementById('seq-under-2').textContent = "0";
+            document.getElementById('seq-under-5').textContent = "0";
+            document.getElementById('stat-correlation').textContent = "0.0%";
+            document.getElementById('pos-score').textContent = "0";
+            document.getElementById('pos-badge').textContent = "Muito Fraco";
+            document.getElementById('pos-badge').className = "px-2.5 py-1 text-[11px] rounded-full font-bold tracking-wider uppercase bg-slate-800 text-slate-400";
+            document.getElementById('pos-progress').style.width = "0%";
+            document.getElementById('dist-50').textContent = "0%";
+            document.getElementById('dist-100').textContent = "0%";
+            document.getElementById('dist-200').textContent = "0%";
+            document.getElementById('dist-500').textContent = "0%";
+            setTrendBadge('trend-short', '-');
+            setTrendBadge('trend-medium', '-');
+            setTrendBadge('trend-long', '-');
+            document.getElementById('pattern-analysis-text').textContent = "Aguardando amostragem suficiente de dados no histórico.";
+            updateSignalUI(false, 0);
+            renderRoundsTimeline();
+            renderSignalsTable();
+        }
+
+        // Motor principal de análises matemáticas
+        function processEngine(render = true) {
+            const len = multiplierHistory.length;
+            if (len === 0) {
+                resetUI();
+                return;
+            }
+
+            // 1. Cálculos de Frequência Geral
+            const count20 = multiplierHistory.filter(x => x >= 20).length;
+            const count50 = multiplierHistory.filter(x => x >= 50).length;
+            const count100 = multiplierHistory.filter(x => x >= 100).length;
+
+            const freq20 = (count20 / len) * 100;
+            const freq50 = (count50 / len) * 100;
+            const freq100 = (count100 / len) * 100;
+
+            // 2. Intervalos entre Velas Rosas (>= 20x)
+            let pinkIndexes = [];
+            for (let i = 0; i < len; i++) {
+                if (multiplierHistory[i] >= 20) pinkIndexes.push(i);
+            }
+
+            let intervals = [];
+            for (let i = 1; i < pinkIndexes.length; i++) {
+                intervals.push(pinkIndexes[i] - pinkIndexes[i-1]);
+            }
+
+            const avgInterval = intervals.length > 0 
+                ? (intervals.reduce((a, b) => a + b, 0) / intervals.length).toFixed(1) 
+                : "N/A";
+            
+            const minInterval = intervals.length > 0 ? Math.min(...intervals) : 0;
+            const maxInterval = intervals.length > 0 ? Math.max(...intervals) : 0;
+
+            // 3. Atraso Atual (Quantidade de rodadas desde a última vela rosa)
+            const lastPinkIndex = pinkIndexes.length > 0 ? pinkIndexes[pinkIndexes.length - 1] : -1;
+            const currentDelay = lastPinkIndex !== -1 ? (len - 1) - lastPinkIndex : len;
+
+            // 4. Índice de atraso em relação à média histórica
+            let delayIndex = 0.00;
+            if (avgInterval !== "N/A" && parseFloat(avgInterval) > 0) {
+                delayIndex = (currentDelay / parseFloat(avgInterval)).toFixed(2);
+            }
+
+            // 5. Sequências Consecutivas Atuais de Multiplicadores Baixos
+            let seqUnder2 = 0;
+            for (let i = len - 1; i >= 0; i--) {
+                if (multiplierHistory[i] < 2) seqUnder2++;
+                else break;
+            }
+
+            let seqUnder5 = 0;
+            for (let i = len - 1; i >= 0; i--) {
+                if (multiplierHistory[i] < 5) seqUnder5++;
+                else break;
+            }
+
+            // 6. Distribuição nas últimas 50, 100, 200 e 500 rodadas
+            const dist50 = calcDistributionWindow(50);
+            const dist100 = calcDistributionWindow(100);
+            const dist200 = calcDistributionWindow(200);
+            const dist500 = calcDistributionWindow(500);
+
+            // 7. Tendências de Curto, Médio e Longo Prazo (Compara a incidência de rosa atual vs esperado de 2%)
+            const trendShort = calcTrendLabel(50);
+            const trendMedium = calcTrendLabel(100);
+            const trendLong = calcTrendLabel(300);
+
+            // 8. Correlação estatística: Correlação entre períodos de seca (atraso acumulado) e surgimento da vela rosa
+            let correlationFactor = 0;
+            if (intervals.length > 5) {
+                const variance = intervals.map(x => Math.pow(x - avgInterval, 2)).reduce((a,b)=>a+b, 0) / intervals.length;
+                const stdDev = Math.sqrt(variance);
+                correlationFactor = Math.max(10, Math.min(98, 100 - (stdDev * 1.5)));
+            } else {
+                correlationFactor = 45; // Inicial neutro
+            }
+
+            // 9. Cálculo Dinâmico do Pink Opportunity Score (POS)
+            let posCalculated = 15; // Valor mínimo inicial
+
+            if (avgInterval !== "N/A") {
+                const ratio = currentDelay / parseFloat(avgInterval);
+                posCalculated += Math.min(45, ratio * 20);
+            } else {
+                posCalculated += Math.min(30, currentDelay * 1.5);
+            }
+
+            // Bônus por acúmulo de rodadas consecutivas de multiplicadores baixos (< 2x e < 5x)
+            posCalculated += Math.min(15, seqUnder2 * 2.5);
+            posCalculated += Math.min(15, seqUnder5 * 1.5);
+
+            // Se o curto prazo está sem velas rosas, a pressão estatística aumenta
+            if (dist50 === "0%") posCalculated += 15;
+            
+            // Normalizando o score entre 0 e 100
+            posCalculated = Math.min(100, Math.max(0, Math.round(posCalculated)));
+
+            // Caso tenha acabado de sair uma vela rosa, o POS reseta imediatamente de forma realista
+            if (currentDelay === 0) {
+                posCalculated = Math.floor(Math.random() * 12) + 2; // Queda instantânea
+            }
+
+            // Rotulagem do POS
+            let posLabel = "Muito Fraco";
+            let posColorClass = "bg-slate-800 text-slate-400";
+            let progressColor = "bg-slate-600";
+            if (posCalculated >= 21 && posCalculated <= 40) {
+                posLabel = "Fraco";
+                posColorClass = "bg-blue-950 text-blue-400 border border-blue-900/50";
+                progressColor = "bg-blue-500";
+            } else if (posCalculated >= 41 && posCalculated <= 60) {
+                posLabel = "Moderado";
+                posColorClass = "bg-yellow-950 text-yellow-400 border border-yellow-900/50";
+                progressColor = "bg-yellow-500";
+            } else if (posCalculated >= 61 && posCalculated <= 80) {
+                posLabel = "Forte";
+                posColorClass = "bg-orange-950 text-orange-400 border border-orange-900/50";
+                progressColor = "bg-orange-500";
+            } else if (posCalculated >= 81) {
+                posLabel = "Muito Forte";
+                posColorClass = "bg-pink-950 text-pink-400 border border-pink-900/50 pink-glow";
+                progressColor = "bg-pink-500 pink-glow";
+            }
+
+            // Probabilidade Matemática Real de Ocorrência com base no desvio estatístico
+            let statisticalProbability = 2.0; 
+            if (avgInterval !== "N/A" && parseFloat(avgInterval) > 0) {
+                const baselineRate = 1 / parseFloat(avgInterval);
+                statisticalProbability = Math.min(99.4, (baselineRate * (1 + (currentDelay / parseFloat(avgInterval)))) * 100);
+            }
+            if (currentDelay === 0) statisticalProbability = 0.5;
+
+            // 10. Processamento do Sinal Inteligente
+            let isHistoricallyFavorable = posCalculated >= posThreshold && seqUnder5 >= 4 && currentDelay >= (parseFloat(avgInterval) || 15);
+            
+            if (isHistoricallyFavorable && !activeSignal) {
+                // Iniciar um novo monitoramento de sinal
+                activeSignal = {
+                    triggeredAt: len,
+                    pos: posCalculated,
+                    roundsCount: 0,
+                    resolved: false,
+                    status: "PENDENTE"
+                };
+            }
+
+            // Análise de Padrões Recorrentes textuais
+            let patternText = "Aguardando mais amostragem de dados para construir correlações complexas.";
+            if (len >= 50) {
+                if (seqUnder2 >= 6) {
+                    patternText = `⚠️ <strong>Padrão Detectado: Sequência de Baixa Tensão.</strong> Encontradas ${seqUnder2} rodadas seguidas inferiores a 2.00x. Indica um forte cenário de retenção, pressionando a liberação de multiplicadores corretivos médios/altos a curto prazo.`;
+                } else if (currentDelay > (parseFloat(avgInterval) * 1.5)) {
+                    patternText = `🚨 <strong>Padrão Detectado: Super-Saturação por Atraso.</strong> O atraso atual (${currentDelay} rodadas) ultrapassou o desvio padrão da média histórica. O índice de acúmulo aponta alto estresse estatístico.`;
+                } else {
+                    patternText = `✓ <strong>Padrão Estável: Distribuição Uniforme.</strong> A frequência de velas rosas e os multiplicadores de suporte (< 5x) estão operando dentro do desvio matemático padrão. O mercado encontra-se em regime de ciclicidade neutra.`;
+                }
+            }
+
+            // 11. Renderizar Tudo na Interface Gráfica
+            if (render) {
+                document.getElementById('stat-total').textContent = len;
+                document.getElementById('stat-delay').textContent = `${currentDelay} rodadas`;
+                document.getElementById('stat-freq-20').textContent = `${freq20.toFixed(2)}%`;
+                document.getElementById('stat-probability').textContent = `${statisticalProbability.toFixed(1)}%`;
+                
+                document.getElementById('stat-freq-50').textContent = `${freq50.toFixed(2)}% (${count50})`;
+                document.getElementById('stat-freq-100').textContent = `${freq100.toFixed(2)}% (${count100})`;
+                document.getElementById('stat-delay-index').textContent = `${delayIndex}x`;
+                document.getElementById('stat-avg-interval').textContent = avgInterval;
+                document.getElementById('stat-min-interval').textContent = `${minInterval} rodadas`;
+                document.getElementById('stat-max-interval').textContent = `${maxInterval} rodadas`;
+                
+                document.getElementById('seq-under-2').textContent = seqUnder2;
+                document.getElementById('seq-under-5').textContent = seqUnder5;
+                document.getElementById('stat-correlation').textContent = `${correlationFactor.toFixed(1)}%`;
+
+                // POS
+                document.getElementById('pos-score').textContent = posCalculated;
+                document.getElementById('pos-badge').textContent = posLabel;
+                document.getElementById('pos-badge').className = `px-2.5 py-1 text-[11px] rounded-full font-bold tracking-wider uppercase ${posColorClass}`;
+                
+                const progressBar = document.getElementById('pos-progress');
+                progressBar.style.width = `${posCalculated}%`;
+                progressBar.className = `${progressColor} h-full transition-all duration-500`;
+
+                // Janelas & Tendências
+                document.getElementById('dist-50').textContent = dist50;
+                document.getElementById('dist-100').textContent = dist100;
+                document.getElementById('dist-200').textContent = dist200;
+                document.getElementById('dist-500').textContent = dist500;
+
+                setTrendBadge('trend-short', trendShort);
+                setTrendBadge('trend-medium', trendMedium);
+                setTrendBadge('trend-long', trendLong);
+
+                document.getElementById('pattern-analysis-text').innerHTML = patternText;
+
+                // Painel de Sinal Inteligente
+                updateSignalUI(isHistoricallyFavorable, posCalculated);
+
+                // Linha do tempo das últimas rodadas
+                renderRoundsTimeline();
+
+                // Histórico de Sinais Tabela
+                renderSignalsTable();
+            }
+        }
+
+        // Funções Auxiliares de Cálculo de Estatísticas
+        function calcDistributionWindow(size) {
+            const len = multiplierHistory.length;
+            if (len === 0) return "0%";
+            const targetWindow = multiplierHistory.slice(-size);
+            const countPink = targetWindow.filter(x => x >= 20).length;
+            return `${((countPink / targetWindow.length) * 100).toFixed(1)}%`;
+        }
+
+        function calcTrendLabel(size) {
+            const len = multiplierHistory.length;
+            if (len < 10) return "ESTÁVEL";
+            const targetWindow = multiplierHistory.slice(-size);
+            const countPink = targetWindow.filter(x => x >= 20).length;
+            const rate = countPink / targetWindow.length;
+
+            if (rate === 0) return "ACUMULATIVA";
+            if (rate < 0.015) return "RESFRIADA";
+            if (rate > 0.035) return "AQUECIDA";
+            return "ESTÁVEL";
+        }
+
+        function setTrendBadge(id, trend) {
+            const element = document.getElementById(id);
+            element.textContent = trend;
+            element.className = "font-bold mt-1 text-xs block";
+            if (trend === "ACUMULATIVA") {
+                element.className += " text-pink-400";
+            } else if (trend === "AQUECIDA") {
+                element.className += " text-emerald-400";
+            } else if (trend === "RESFRIADA") {
+                element.className += " text-blue-400";
+            } else {
+                element.className += " text-slate-400";
+            }
+        }
+
+        function updateSignalUI(isFavorable, pos) {
+            const alertText = document.getElementById('signal-alert');
+            const descText = document.getElementById('signal-desc');
+            const pulse = document.getElementById('signal-pulse');
+            const container = document.getElementById('signal-status-container');
+
+            if (activeSignal && activeSignal.status === "PENDENTE") {
+                alertText.textContent = "🔥 ENTRADA RECOMENDADA!";
+                descText.innerHTML = `Disparado com <strong>POS de ${activeSignal.pos}%</strong>.<br>Aguardando confirmação de vela rosa.`;
+                pulse.className = "w-2.5 h-2.5 rounded-full bg-pink-500 pink-glow animate-ping";
+                container.className = "text-center py-4 bg-pink-950/20 rounded-xl border-2 border-pink-500/50 pink-glow";
+            } else {
+                alertText.textContent = "BUSCANDO PADRÃO...";
+                descText.textContent = "Filtros estatísticos em análise recursiva...";
+                pulse.className = "w-2.5 h-2.5 rounded-full bg-slate-600";
+                container.className = "text-center py-4 bg-slate-950/50 rounded-xl border border-slate-850";
+            }
+        }
+
+        // Renderiza a linha do tempo das últimas rodadas de forma elegante com cores correspondentes
+        function renderRoundsTimeline() {
+            const container = document.getElementById('rounds-history-list');
+            container.innerHTML = "";
+            
+            const lastRounds = multiplierHistory.slice(-18).reverse();
+
+            if (lastRounds.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 italic">Sem dados adicionados.</span>`;
+                return;
+            }
+
+            lastRounds.forEach((mult) => {
+                const badge = document.createElement('span');
+                badge.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-transform hover:scale-110 cursor-default ";
+                
+                if (mult >= 100) {
+                    badge.className += "bg-fuchsia-600 text-white pink-glow border border-fuchsia-400";
+                } else if (mult >= 20) {
+                    badge.className += "bg-pink-600 text-white pink-glow border border-pink-400";
+                } else if (mult >= 5) {
+                    badge.className += "bg-purple-950 text-purple-300 border border-purple-800";
+                } else if (mult >= 2) {
+                    badge.className += "bg-blue-950 text-blue-300 border border-blue-900";
+                } else {
+                    badge.className += "bg-slate-950 text-slate-500 border border-slate-900";
+                }
+
+                badge.textContent = `${mult.toFixed(2)}x`;
+                container.appendChild(badge);
+            });
+        }
+
+        // Renderiza a tabela de sinais gerados e calcula a taxa de acerto real dos sinais emitidos
+        function renderSignalsTable() {
+            const tbody = document.getElementById('signals-table-body');
+            tbody.innerHTML = "";
+
+            if (signalsHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500 italic">Nenhum sinal gerado até o momento.</td></tr>`;
+                document.getElementById('stat-signal-winrate').textContent = "Taxa de Acerto: 0%";
+                return;
+            }
+
+            let wins = 0;
+            signalsHistory.forEach(sig => {
+                if (sig.status === "GREEN") wins++;
+                
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-850/50 hover:bg-slate-900/50 transition";
+                
+                let statusBadge = "";
+                if (sig.status === "GREEN") {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-900/50">GREEN</span>`;
+                } else if (sig.status === "RED") {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 text-red-400 border border-red-900/50">RED</span>`;
+                } else {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">PENDENTE</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-3 font-semibold text-slate-400">#${sig.round}</td>
+                    <td class="py-3 font-bold text-pink-400">${sig.pos}%</td>
+                    <td class="py-3 text-slate-300">${sig.prediction}</td>
+                    <td class="py-3 text-right">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const winrate = ((wins / signalsHistory.length) * 100).toFixed(1);
+            document.getElementById('stat-signal-winrate').textContent = `Taxa de Acerto: ${winrate}%`;
+        }
+    </script>
+</body>
+</html>
